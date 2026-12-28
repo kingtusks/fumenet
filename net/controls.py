@@ -32,3 +32,14 @@ def act(pad, x, y, button):
     if button:
         pad.release_button(button=buttons[button])
         pad.update()
+
+if __name__ == "__main__":
+    pad = vg.VX360Gamepad()
+    time.sleep(5)
+    for x, y, button in actions:
+        print(x, y, button)
+        act(pad, x, y, button)
+        time.sleep(1.5)
+    act(pad, 0, 0, "lock")
+    pad.reset()
+    pad.update()

@@ -11,7 +11,7 @@ class FumeEnv(gym.Env):
     def __init__(self):
         self.action_space = gym.spaces.Discrete(len(actions))
         self.observation_space = gym.spaces.Box(0, 255, (84, 84, 1), np.uint8)
-        self.screen = mss.mss()
+        self.screen = mss.MSS()
         self.pad = vg.VX360Gamepad()
         self.fought = False
 
@@ -57,7 +57,7 @@ class FumeEnv(gym.Env):
         won = self.win_count >= 3
         reward = 0.0
         if mine > 0 and boss > 0:
-            reward = (self.boss - boss) * 10 + (mine - self.mine) * 5
+            reward = (self.boss - boss) * 50 + (mine - self.mine) * 5
             self.mine, self.boss = mine, boss
         if dead:
             reward -= 5
@@ -66,3 +66,15 @@ class FumeEnv(gym.Env):
         if dead or won:
             self.release()
         return obs, float(reward), dead or won, False, {}
+
+if __name__ == "__main__":
+    env = FumeEnv()
+    env.reset()
+    done = False
+    total = 0.0
+    while not done:
+        obs, reward, done, cut, info = env.step(env.action_space.sample())
+        total += reward
+        if reward:
+            print(f"reward {reward:.2f} total {total:.2f}")
+    env.close()
