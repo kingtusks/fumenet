@@ -1,3 +1,4 @@
+import os
 import time
 import cv2
 import gymnasium as gym
@@ -5,7 +6,7 @@ import mss
 import numpy as np
 import vgamepad as vg
 from controls import act, actions
-from route import replay
+from route import path, replay
 from screen import boss_hp, grab, hp
 
 class FumeEnv(gym.Env):
@@ -35,6 +36,10 @@ class FumeEnv(gym.Env):
             time.sleep(0.5)
 
     def enter_fight(self):
+        if not os.path.exists(path):
+            print("no route recorded, walk into the fight")
+            self.wait_until(lambda mine, boss: mine > 0 and boss > 0.9)
+            return True
         replay(self.pad)
         start = time.time()
         while time.time() - start < 5:
@@ -51,12 +56,12 @@ class FumeEnv(gym.Env):
             raise SystemExit("he is dead, restore the boss before training again")
         if self.fought:
             print("waiting to respawn")
-            self.wait_until(lambda mine, boss: boss < 0.05 and mine > 0.3)
+            self.wait_until(lambda mine, boss: boss < 0.05 and mine > 0.1)
         else:
             print("click into the game")
         for attempt in range(5):
             time.sleep(5)
-            self.wait_until(lambda mine, boss: mine > 0.3)
+            self.wait_until(lambda mine, boss: mine > 0.1)
             if self.enter_fight():
                 break
             print("did not reach the boss, retrying")
@@ -76,7 +81,7 @@ class FumeEnv(gym.Env):
         self.dead_count = self.dead_count + 1 if mine == 0 else 0
         self.win_count = self.win_count + 1 if boss == 0 and mine > 0 else 0
         dead = self.dead_count >= 3
-        won = self.win_count >= 3
+        won = self.win_count >= 3 and self.boss < 0.15
         reward = 0.0
         if mine > 0 and boss > 0:
             reward = (self.boss - boss) * 50 + (mine - self.mine) * 5
