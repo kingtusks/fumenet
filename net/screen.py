@@ -20,8 +20,9 @@ def boss_hp(frame):
     red = ((h < 10) | (h > 165)) & (s > 50) & (v > 35)
     return (red.mean(axis=0) > 0.5).sum() / red.shape[1]
 
-with mss.MSS() as screen:
-    while True:
-        frame = grab(screen)
-        print(f"{hp(frame):.3f} {boss_hp(frame):.3f}")
-        time.sleep(0.5)
+if __name__ == "__main__":
+    with mss.mss() as screen:
+        while True:
+            frame = grab(screen)
+            print(f"{hp(frame):.3f} {boss_hp(frame):.3f}")
+            time.sleep(0.5)
