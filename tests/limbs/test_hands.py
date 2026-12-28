@@ -28,7 +28,7 @@ def act(pad, x, y, button):
     if button:
         pad.press_button(button=buttons[button])
     pad.update()
-    time.sleep(0.1)
+    time.sleep(0.2)
     if button:
         pad.release_button(button=buttons[button])
         pad.update()
@@ -39,5 +39,6 @@ for x, y, button in actions:
     print(x, y, button)
     act(pad, x, y, button)
     time.sleep(1.5)
+act(pad, 0, 0, "lock")
 pad.reset()
 pad.update()
