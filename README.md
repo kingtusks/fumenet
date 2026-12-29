@@ -10,15 +10,21 @@ Status: early. On Windows, screen reading, basic controls and lock-on work in ga
 
 ```
 fumenet/
-├── win/
-│   ├── requirements.txt
-│   └── src/
-└── linux/
-    ├── requirements.txt
-    └── src/
+├── vision/
+│   ├── win/
+│   │   ├── requirements.txt
+│   │   └── src/
+│   └── linux/
+│       ├── requirements.txt
+│       └── src/
+└── memory/
+    ├── win/
+    └── linux/
 ```
 
-`win/src/` and `linux/src/` each have the same five files.
+`vision/` is the screen-capture version described in this README. `vision/win/src/` and `vision/linux/src/` each have the same five files.
+
+`memory/` is a work-in-progress version that reads HP and other values straight from the game's memory instead of the screen. It isn't usable yet.
 
 | File | What it does |
 |---|---|
@@ -45,7 +51,7 @@ fumenet/
 ```bash
 py -m venv .fumenet_venv
 source .fumenet_venv/Scripts/activate
-pip install -r win/requirements.txt
+pip install -r vision/win/requirements.txt
 ```
 
 Installing `vgamepad` also installs the ViGEmBus driver. On Windows, `torch` from plain pip is the CPU-only build: for GPU training, install it first with the CUDA command from pytorch.org, then run the line above.
@@ -59,7 +65,7 @@ Installing `vgamepad` also installs the ViGEmBus driver. On Windows, `torch` fro
 ```bash
 python -m venv .fumenet_venv
 source .fumenet_venv/bin/activate
-pip install -r linux/requirements.txt
+pip install -r vision/linux/requirements.txt
 sudo usermod -aG input $USER
 echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' | sudo tee /etc/udev/rules.d/99-uinput.rules
 sudo modprobe uinput
@@ -68,7 +74,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 Log out and back in afterwards. Being in the `input` group lets any of your programs read the keyboard, which is what makes the F8/F9 hotkeys work.
 
-Set the capture position before the first run: put the game window where it will stay, run `python linux/src/screen.py shot`, and set `region` in `linux/src/screen.py` to where the game image starts in `shot.png`. If the game ignores the virtual controller, toggle Steam Input for DS2.
+Set the capture position before the first run: put the game window where it will stay, run `python vision/linux/src/screen.py shot`, and set `region` in `vision/linux/src/screen.py` to where the game image starts in `shot.png`. If the game ignores the virtual controller, toggle Steam Input for DS2.
 
 ## Before running
 
@@ -79,11 +85,11 @@ Set the capture position before the first run: put the game window where it will
 
 ## Checking each part
 
-All commands below are run from the repository root and use `win/src/`. On Linux, use `linux/src/` instead.
+All commands below are run from the repository root and use `vision/win/src/`. On Linux, use `vision/linux/src/` instead.
 
 ```bash
-python win/src/screen.py     # prints your HP and the boss's HP; Ctrl+C to stop
-python win/src/controls.py   # click into the game within 5 seconds
+python vision/win/src/screen.py     # prints your HP and the boss's HP; Ctrl+C to stop
+python vision/win/src/controls.py   # click into the game within 5 seconds
 ```
 
 During a boss fight, `screen.py` should print a boss HP near 1.000 that drops when you hit him.
@@ -91,7 +97,7 @@ During a boss fight, `screen.py` should print a boss HP near 1.000 that drops wh
 ## Recording a route
 
 1. Plug in the controller and respawn at the bonfire. Do not move the camera.
-2. Run `python win/src/route.py`, click into the game and press F8.
+2. Run `python vision/win/src/route.py`, click into the game and press F8.
 3. Run to the fog, go through, and approach the boss until his health bar appears.
 4. Stop moving and press F9. This writes `route.json` in the same folder as `route.py`.
 5. Unplug the controller.
@@ -105,7 +111,7 @@ Without a `route.json`, training still runs. It asks you to walk into each fight
 Stand at the bonfire, then:
 
 ```bash
-python win/src/train.py
+python vision/win/src/train.py
 ```
 
 Click into the game within 5 seconds. Do not use the PC while it runs.
@@ -150,3 +156,7 @@ A model trained on one boss won't transfer well to another, since the attacks di
 - Health bar positions are hard-coded for 1280x720.
 - Weapon durability is not monitored. Check it every few dozen fights.
 - High NG+ cycles are much harder: your hits do little and his do a lot. Training on an earlier cycle first may help.
+
+## Credits
+
+- [DS2S META](https://github.com/Nordgaren/DS2S-META) by Nordgaren (MIT License). The `memory/` version uses its byte signature for the game's base pointer and its player struct offsets, including HP at `+0x168` and max HP at `+0x170`.
