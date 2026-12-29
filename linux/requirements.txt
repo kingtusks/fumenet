@@ -1,0 +1,6 @@
+mss>=9.0
+opencv-python>=4.8
+numpy>=2.0
+evdev>=1.6
+gymnasium>=1.0
+torch>=2.2
